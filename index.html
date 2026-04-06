@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Markdown Blog | Auto-Discover · Magical UI</title>
+    <!-- 优雅字体 & 核心库 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #fbfaff, #f2effa);
+            color: #1a162e;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* 精致滚动条 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e5dfef; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #b7abcf; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #957fbf; }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 2rem 3rem;
+        }
+
+        /* 头部动画 */
+        .hero {
+            text-align: center;
+            margin-bottom: 3.5rem;
+            position: relative;
+        }
+        .glow-title {
+            font-size: 3.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2c1d55, #7665b5, #b9a6f0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            animation: titleFloat 0.9s ease-out;
+        }
+        @keyframes titleFloat {
+            0% { opacity: 0; transform: translateY(-28px) scale(0.96); filter: blur(10px);}
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0);}
+        }
+        .subhead {
+            color: #5b4a82;
+            margin-top: 0.6rem;
+            font-weight: 500;
+            border-bottom: 2px dotted #cdc0ec;
+            display: inline-block;
+            padding-bottom: 0.2rem;
+        }
+        .scan-badge {
+            background: #e5dcffaa;
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            padding: 0.3rem 1.2rem;
+            display: inline-block;
+            font-size: 0.8rem;
+            margin-top: 1.2rem;
+            font-weight: 500;
+            color: #42366b;
+        }
+
+        /* 文章网格 */
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 2rem;
+            margin-top: 1.2rem;
+        }
+
+        /* 卡片华丽入场 */
+        .post-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(5px);
+            border-radius: 2rem;
+            padding: 1.7rem;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+            border: 1px solid rgba(255, 250, 235, 0.8);
+            box-shadow: 0 18px 32px -12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(24px);
+            animation: cardAppear 0.6s forwards;
+            animation-delay: calc(var(--order, 0) * 0.07s);
+        }
+        @keyframes cardAppear {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .post-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            background: white;
+            box-shadow: 0 28px 42px -14px rgba(58, 41, 92, 0.3);
+            border-color: #daceff;
+        }
+
+        .card-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #251f44;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .md-badge {
+            background: #e9e2ff;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #543f97;
+        }
+        .preview-text {
+            color: #4d4570;
+            font-size: 0.92rem;
+            margin: 0.9rem 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.45;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            border-top: 1px solid #ece5ff;
+            padding-top: 0.8rem;
+            font-size: 0.75rem;
+            color: #7b6c9f;
+        }
+        .read-more-btn {
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: #624dae;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .read-more-btn:hover {
+            color: #2f1d5c;
+            gap: 12px;
+        }
+
+        /* 模态框奢华阅读 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 12, 32, 0.7);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.25s, opacity 0.25s ease;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-card {
+            background: #fffffff2;
+            width: 92%;
+            max-width: 920px;
+            max-height: 88vh;
+            border-radius: 2.2rem;
+            box-shadow: 0 50px 80px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.96);
+            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.5, 1.1);
+        }
+        .active .modal-card {
+            transform: scale(1);
+        }
+        .modal-header {
+            padding: 1.2rem 2rem;
+            border-bottom: 1px solid #eae2ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fefdff;
+        }
+        .modal-header h2 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            background: linear-gradient(125deg, #322763, #6c58b0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .modal-close {
+            background: #ede7fc;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 60px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #382c62;
+        }
+        .modal-close:hover {
+            background: #dccfff;
+            transform: rotate(90deg);
+        }
+        .modal-body {
+            padding: 2rem 2rem;
+            overflow-y: auto;
+            flex: 1;
+            line-height: 1.7;
+            color: #1e1936;
+        }
+        /* markdown 内容自定义 */
+        .modal-body h1, .modal-body h2, .modal-body h3 {
+            margin-top: 1.4em;
+            margin-bottom: 0.5em;
+            font-weight: 600;
+        }
+        .modal-body p {
+            margin: 1em 0;
+        }
+        .modal-body pre {
+            background: #f4f1fc;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            overflow-x: auto;
+        }
+        .modal-body code {
+            background: #eae4f5;
+            padding: 0.2rem 0.45rem;
+            border-radius: 8px;
+            font-size: 0.85em;
+        }
+        .modal-body img {
+            max-width: 100%;
+            border-radius: 1rem;
+            margin: 1rem 0;
+        }
+
+        .loader {
+            width: 46px;
+            height: 46px;
+            border: 4px solid #ddd3f0;
+            border-top: 4px solid #6c5aad;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 2rem auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .empty-state, .error-state {
+            text-align: center;
+            padding: 3rem;
+            background: #f6f2ff;
+            border-radius: 2rem;
+            color: #5a4980;
+        }
+
+        .floating-refresh {
+            position: fixed;
+            bottom: 26px;
+            right: 26px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-weight: 600;
+            color: #413574;
+            border: 1px solid #cfc2f7;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: 0.2s;
+            z-index: 99;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .floating-refresh:hover {
+            background: white;
+            transform: scale(1.02);
+            box-shadow: 0 12px 24px rgba(69, 48, 110, 0.2);
+        }
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 1.8rem;
+            color: #7a69a2;
+            font-size: 0.8rem;
+            border-top: 1px solid #ddd0f2;
+        }
+        @media (max-width: 680px) {
+            .container { padding: 1rem; }
+            .glow-title { font-size: 2.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1 class="glow-title">✦ EchoMark ✦</h1>
+        <div class="subhead">Minimalist · Markdown Magic · Auto‑discovery</div>
+        <div class="scan-badge" id="scanStatus">🔍 Scanning directory for .md files...</div>
+    </div>
+
+    <div id="postsGrid" class="posts-grid">
+        <div style="display: flex; justify-content: center; width: 100%;"><div class="loader"></div></div>
+    </div>
+    <footer>
+        🌿 Zero config — just drop .md files next to this page | Filename = title<br/>
+        ✨ Powered by GitHub API auto-discovery + smart fallback
+    </footer>
+</div>
+
+<!-- 文章模态框 -->
+<div id="articleModal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2 id="modalDocTitle"></h2>
+            <button class="modal-close" id="closeModalBtn">✕</button>
+        </div>
+        <div id="modalDocBody" class="modal-body"><div class="loader"></div></div>
+    </div>
+</div>
+
+<div class="floating-refresh" id="refreshBtn">⟳ Refresh articles</div>
+
+<script>
+    // ============================================================
+    // 超漂亮博客 · 全自动获取同目录下所有 .md 文件
+    // 策略：优先使用 GitHub API 智能解析 (针对 GitHub Pages)
+    //       降级：读取 md-manifest.json 手动清单
+    //       最终：内置友好演示 + 引导
+    // 标题自动取文件名 (去掉 .md 扩展名)
+    // 所有文章卡片动画 + 代码高亮 + 模态框沉浸阅读
+    // ============================================================
+
+    // DOM 元素
+    const gridContainer = document.getElementById('postsGrid');
+    const modalOverlay = document.getElementById('articleModal');
+    const modalTitle = document.getElementById('modalDocTitle');
+    const modalBody = document.getElementById('modalDocBody');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const scanStatusSpan = document.getElementById('scanStatus');
+
+    // 全局存储文章列表 { name, url, rawContentUrl? }
+    let articlesCache = [];       // 存储 { fileName, displayTitle, fetchUrl }
+    let currentActiveFile = null;
+
+    // 配置 marked (启用高亮)
+    if (typeof marked !== 'undefined') {
+        marked.setOptions({
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    try {
+                        return hljs.highlight(code, { language: lang }).value;
+                    } catch(e) { console.warn(e); }
+                }
+                return code;
+            },
+            breaks: true,
+            gfm: true
+        });
+    }
+
+    // ---------- 1. GitHub API 自动发现 (最智能) ----------
+    async function discoverViaGitHubAPI() {
+        try {
+            const currentUrl = window.location.href;
+            let repoFullName = null;
+            let branch = 'main';
+            let dirPath = '';
+            let apiUrl = null;
+
+            // 解析 github.io 域名
+            const host = window.location.hostname;
+            if (!host.includes('github.io')) {
+                console.log("非 github.io 域名，跳过 GitHub API 模式");
+                return null;
+            }
+
+            // 获取当前路径 (目录)
+            let pathname = window.location.pathname;
+            // 去除末尾的 index.html 或者 文件名
+            let baseDir = pathname;
+            if (baseDir.endsWith('/')) {
+                dirPath = baseDir.substring(1); // 去掉开头的斜杠
+            } else {
+                const lastSlash = baseDir.lastIndexOf('/');
+                if (lastSlash >= 0) {
+                    dirPath = baseDir.substring(1, lastSlash + 1);
+                } else {
+                    dirPath = '';
+                }
+            }
+            // 保证目录格式
+            if (dirPath && !dirPath.endsWith('/')) dirPath += '/';
+
+            const hostParts = host.split('.');
+            const userName = hostParts[0];
+            let repoName = '';
+            // 获取仓库名: 通常 path 第一段
+            const cleanPath = pathname.replace(/^\//, '').replace(/\/$/, '');
+            const firstSegment = cleanPath.split('/')[0];
+            if (firstSegment && firstSegment !== '' && !firstSegment.includes('.')) {
+                repoName = firstSegment;
+                // 如果仓库名存在，实际目录需要减去仓库名前缀
+                if (dirPath.startsWith(repoName + '/')) {
+                    dirPath = dirPath.substring(repoName.length + 1);
+                } else if (dirPath === repoName + '/') {
+                    dirPath = '';
+                }
+            } else {
+                repoName = `${userName}.github.io`;
+            }
+            repoFullName = `${userName}/${repoName}`;
+            apiUrl = `https://api.github.com/repos/${repoFullName}/contents/${dirPath}?ref=${branch}`;
+
+            let response = await fetch(apiUrl);
+            if (!response.ok && branch === 'main') {
+                branch = 'master';
+                const retryUrl = `https://api.github.com/repos/${repoFullName}/contents/${dirPath}?ref=${branch}`;
+                response = await fetch(retryUrl);
+            }
+            if (!response.ok) {
+                console.warn("GitHub API 失败", response.status);
+                return null;
+            }
+            const files = await response.json();
+            if (!Array.isArray(files)) return null;
+
+            const mdFiles = files.filter(f => f.name && f.name.endsWith('.md') && f.type === 'file');
+            if (mdFiles.length === 0) return null;
+
+            const articles = [];
+            for (const file of mdFiles) {
+                const rawUrl = `https://raw.githubusercontent.com/${repoFullName}/${branch}/${dirPath}${encodeURIComponent(file.name)}`;
+                const title = file.name.replace(/\.md$/i, '');
+                articles.push({
+                    fileName: file.name,
+                    displayTitle: title,
+                    fetchUrl: rawUrl,
+                });
+            }
+            return articles;
+        } catch (err) {
+            console.warn("GitHub API 异常", err);
+            return null;
+        }
+    }
+
+    // ---------- 2. 降级方案: 读取 md-manifest.json ----------
+    async function discoverViaManifest() {
+        try {
+            const res = await fetch('md-manifest.json');
+            if (!res.ok) return null;
+            const data = await res.json();
+            if (data && Array.isArray(data.files)) {
+                const articles = [];
+                for (const fileName of data.files) {
+                    if (typeof fileName === 'string' && fileName.endsWith('.md')) {
+                        const title = fileName.replace(/\.md$/i, '');
+                        articles.push({
+                            fileName: fileName,
+                            displayTitle: title,
+                            fetchUrl: fileName,   // 相对路径获取
+                        });
+                    }
+                }
+                return articles.length ? articles : null;
+            }
+            return null;
+        } catch(e) { return null; }
+    }
+
+    // ---------- 3. 终极降级: 优雅演示数据 + 引导用户 ----------
+    function getDemoArticles() {
+        // 提供内嵌示范文章 (但是为了避免404，动态生成模拟内容)
+        // 实际点击会展示引导说明，让用户知道如何添加真实 .md 文件
+        return [
+            { fileName: 'welcome.md', displayTitle: 'welcome', fetchUrl: null, isDemo: true, demoContent: '# Welcome to EchoMark\n\n✨ This is a **auto-discovery** blog.\n\nDrop any `.md` file next to `index.html` and it will appear automatically.\n\n## How it works\n- GitHub Pages + GitHub API auto scan\n- Or create `md-manifest.json`\n- Or just enjoy this demo!\n\n```javascript\nconsole.log("Hello Markdown!");\n```' },
+            { fileName: 'beautiful-animation.md', displayTitle: 'beautiful-animation', fetchUrl: null, isDemo: true, demoContent: '# Beautiful Animation\n\nCards float with graceful motion, modal scales smoothly.\n\n> Every interaction feels premium.\n\n- Hover effects\n- Glassmorphism\n- Blazing fast' },
+            { fileName: 'markdown-guide.md', displayTitle: 'markdown-guide', fetchUrl: null, isDemo: true, demoContent: '# Markdown Guide\n\n## Write with style\n\n**Bold**, *italic*, `code`.\n\n### Lists\n- item 1\n- item 2\n\n>  Enjoy writing.' }
+        ];
+    }
+
+    // 加载真实 md 内容 (通过 fetch)
+    async function loadMarkdownContent(article) {
+        if (article.isDemo && article.demoContent) {
+            return article.demoContent;
+        }
+        if (!article.fetchUrl) {
+            throw new Error("No valid URL for this file");
+        }
+        const response = await fetch(article.fetchUrl);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.text();
+    }
+
+    // 渲染所有卡片
+    function renderArticles(articles) {
+        if (!gridContainer) return;
+        if (!articles.length) {
+            gridContainer.innerHTML = `<div class="empty-state">📭 No .md files found.<br/>Place some .md files in the same directory or create md-manifest.json</div>`;
+            return;
+        }
+        gridContainer.innerHTML = '';
+        articles.forEach((article, idx) => {
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            card.style.setProperty('--order', idx);
+            // 提取简短描述（从模拟预览或者尝试从文件截取前几个字符，但不用复杂，简洁展示标题）
+            const titleHtml = `
+                <div class="card-title">
+                    ${escapeHtml(article.displayTitle)}
+                    <span class="md-badge">.md</span>
+                </div>
+                <div class="preview-text">
+                    ${escapeHtml(article.displayTitle)} · click to read full story
+                </div>
+                <div class="card-footer">
+                    <span>📄 markdown</span>
+                    <button class="read-more-btn" data-filename="${escapeHtml(article.fileName)}">Read more →</button>
+                </div>
+            `;
+            card.innerHTML = titleHtml;
+            const btn = card.querySelector('.read-more-btn');
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openArticleModal(article);
+            });
+            // 卡片本身点击也可打开
+            card.addEventListener('click', () => openArticleModal(article));
+            gridContainer.appendChild(card);
+        });
+    }
+
+    // 打开模态框并加载内容
+    async function openArticleModal(article) {
+        modalTitle.innerText = article.displayTitle;
+        modalBody.innerHTML = '<div class="loader"></div>';
+        modalOverlay.classList.add('active');
+        try {
+            const mdText = await loadMarkdownContent(article);
+            let htmlContent = '';
+            if (typeof marked !== 'undefined') {
+                htmlContent = marked.parse(mdText);
+            } else {
+                htmlContent = `<pre>${escapeHtml(mdText)}</pre>`;
+            }
+            modalBody.innerHTML = htmlContent;
+            // 高亮代码块
+            if (typeof hljs !== 'undefined') {
+                document.querySelectorAll('#modalDocBody pre code').forEach((block) => {
+                    hljs.highlightElement(block);
+                });
+            }
+        } catch (err) {
+            console.error(err);
+            modalBody.innerHTML = `<div class="error-state">⚠️ Failed to load "${article.fileName}".<br/>Make sure the file exists or check network. ${!article.isDemo ? 'Try using md-manifest.json with correct paths.' : ''}</div>`;
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // 核心启动器：级联自动发现文章
+    async function discoverAndRender() {
+        scanStatusSpan.innerHTML = "🔍 Scanning for .md files...";
+        if (gridContainer) {
+            gridContainer.innerHTML = '<div style="display: flex; justify-content: center; width: 100%;"><div class="loader"></div></div>';
+        }
+        let articles = null;
+
+        // 1st: GitHub API 自动发现
+        articles = await discoverViaGitHubAPI();
+        if (articles && articles.length) {
+            scanStatusSpan.innerHTML = `✅ Auto-discovered ${articles.length} .md file(s) via GitHub API`;
+            articlesCache = articles;
+            renderArticles(articlesCache);
+            return;
+        }
+
+        // 2nd: 尝试 manifest.json
+        articles = await discoverViaManifest();
+        if (articles && articles.length) {
+            scanStatusSpan.innerHTML = `📄 Loaded from md-manifest.json (${articles.length} files)`;
+            articlesCache = articles;
+            renderArticles(articlesCache);
+            return;
+        }
+
+        // 3rd: 演示模式 + 友好引导
+        articles = getDemoArticles();
+        scanStatusSpan.innerHTML = `✨ Demo mode — Add real .md files or md-manifest.json to replace samples`;
+        articlesCache = articles;
+        renderArticles(articlesCache);
+        // 额外在控制台输出帮助信息
+        console.log("💡 Tip: To use your own markdown files:\n  1) On GitHub Pages: auto API will detect .md files in same folder\n  2) Or create md-manifest.json: { \"files\": [\"post1.md\", \"post2.md\"] }\n  3) Or just replace demo articles array");
+    }
+
+    // 刷新扫描 (重新加载)
+    async function refreshScan() {
+        await discoverAndRender();
+    }
+
+    // 关闭模态框
+    function closeModal() {
+        modalOverlay.classList.remove('active');
+        modalBody.innerHTML = '';
+    }
+
+    // 事件绑定
+    closeModalBtn.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) closeModal();
+    });
+    refreshBtn.addEventListener('click', () => {
+        refreshScan();
+    });
+
+    // 初始化博客
+    discoverAndRender();
+
+    // 键盘 ESC 关闭模态框
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+            closeModal();
+        }
+    });
+</script>
+</body>
+</html>
